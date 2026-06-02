@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Globalizzazione & Agenda 2030</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #ededea;
+    --text: #1a1a1a;
+    --text2: #555550;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --green-bg: #eaf3de;
+    --green-border: #3b6d11;
+    --green-text: #173404;
+    --green-btn: #1d9e75;
+    --green-btn-h: #0f6e56;
+    --red-bg: #fcebeb;
+    --red-border: #a32d2d;
+    --red-text: #501313;
+    --amber-bg: #faeeda;
+    --amber-border: #854f0b;
+    --amber-text: #412402;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1e;
+      --bg2: #2a2a2a;
+      --bg3: #333333;
+      --text: #f0f0ee;
+      --text2: #aaaaaa;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+      --green-bg: #0d2e18;
+      --green-border: #5cba6e;
+      --green-text: #c0e8c8;
+      --red-bg: #2e0d0d;
+      --red-border: #e25555;
+      --red-text: #f5c0c0;
+      --amber-bg: #2b1f0a;
+      --amber-border: #e8a030;
+      --amber-text: #f5d8a0;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  header p {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .counter { font-size: 13px; color: var(--text2); }
+  .score-badge {
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+  }
+
+  .progress-bg {
+    height: 5px;
+    background: var(--bg3);
+    border-radius: 3px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green-btn);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .sezione-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text2);
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    margin-bottom: 12px;
+  }
+
+  .domanda {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .opzioni { display: flex; flex-direction: column; gap: 8px; }
+
+  .opzione {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    transition: background 0.12s, border-color 0.12s;
+    width: 100%;
+    font-family: inherit;
+  }
+  .opzione:hover:not(:disabled) {
+    background: var(--bg2);
+    border-color: var(--border2);
+  }
+  .opzione .lett {
+    font-weight: 500;
+    min-width: 20px;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+  .opzione:disabled { cursor: default; }
+  .opzione.corretta { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+  .opzione.corretta .lett { color: var(--green-border); }
+  .opzione.errata { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+  .opzione.errata .lett { color: var(--red-border); }
+  .opzione.evidenziata { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--green-bg); border: 0.5px solid var(--green-border); color: var(--green-text); }
+  .feedback.ko { background: var(--red-bg); border: 0.5px solid var(--red-border); color: var(--red-text); }
+  .feedback.ko2 { background: var(--amber-bg); border: 0.5px solid var(--amber-border); color: var(--amber-text); }
+
+  .azioni {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button.btn {
+    padding: 9px 20px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s;
+  }
+  button.btn:hover { background: var(--bg2); }
+  button.btn-primary {
+    background: var(--green-btn);
+    border-color: var(--green-btn-h);
+    color: #fff;
+  }
+  button.btn-primary:hover { background: var(--green-btn-h); }
+
+  /* RIEPILOGO */
+  #riepilogo { display: none; }
+  .score-circle { text-align: center; margin: 1rem 0 1.5rem; }
+  .score-num { font-size: 56px; font-weight: 500; color: var(--green-btn); line-height: 1; }
+  .score-label { font-size: 14px; color: var(--text2); margin-top: 6px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-val { font-size: 24px; font-weight: 500; }
+  .stat-lbl { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.3; }
+  .sv-green { color: var(--green-btn); }
+  .sv-amber { color: #bf7515; }
+  .sv-red   { color: #c94040; }
+
+  .azioni-center { justify-content: center; margin-top: 1.5rem; }
+
+  footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 12px;
+    color: var(--text2);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Quiz – Globalizzazione &amp; Agenda 2030</h1>
+    <p>70 domande &middot; ordine casuale &middot; due tentativi per risposta</p>
+  </header>
+
+  <div class="card" id="quiz-card">
+    <div class="meta">
+      <span class="counter" id="counter">Domanda 1 di 70</span>
+      <span class="score-badge" id="score-disp">Punteggio: 0</span>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div class="sezione-tag" id="sezione-tag"></div>
+    <div class="domanda" id="domanda"></div>
+    <div class="opzioni" id="opzioni"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="azioni" id="azioni"></div>
+  </div>
+
+  <div class="card" id="riepilogo">
+    <div class="score-circle">
+      <div class="score-num" id="pct-finale">0%</div>
+      <div class="score-label" id="score-label-txt"></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val sv-green" id="st1">0</div><div class="stat-lbl">Corrette al 1° tentativo</div></div>
+      <div class="stat-card"><div class="stat-val sv-amber" id="st2">0</div><div class="stat-lbl">Corrette al 2° tentativo</div></div>
+      <div class="stat-card"><div class="stat-val sv-red"   id="st3">0</div><div class="stat-lbl">Errate</div></div>
+    </div>
+    <div class="azioni azioni-center">
+      <button class="btn btn-primary" onclick="riavvia()">&#8635; Ricomincia il quiz</button>
+    </div>
+  </div>
+
+  <footer>Punteggio: 2 punti per risposta corretta al 1° tentativo &middot; 1 punto al 2° tentativo</footer>
+</div>
+
+<script>
+const DOMANDE = [
+  {s:"Sezione 1",d:'Cosa significa che un fenomeno sociale ha carattere "multi-scalare"?',o:['Si manifesta solo a livello locale','Non ha alcuna influenza sui livelli globali','È influenzato da fattori appartenenti a più livelli di scala','Si verifica esclusivamente a livello nazionale'],c:2},
+  {s:"Sezione 1",d:"Quale dinamica descrive l'effetto di un fenomeno locale che influenza il globale?",o:['Discendente','Ascendente','Stazionaria','Transnazionale'],c:1},
+  {s:"Sezione 1",d:'La "ri-scalarità" indica:',o:['Cambiamenti nel sistema di interdipendenze verso dinamiche globali','Il consolidamento del livello nazionale su tutti gli altri','La completa eliminazione delle dinamiche locali','La decentralizzazione delle autorità locali'],c:0},
+  {s:"Sezione 1",d:'Secondo Paul Bairoch, la seconda grande "frattura" storica è:',o:["L'avvento dell'agricoltura nel Neolitico","L'industrializzazione","La rivoluzione francese","La scoperta dell'America"],c:1},
+  {s:"Sezione 1",d:'Quale autore ha collegato la rivoluzione scientifica alla concezione del mondo come "grande orologio"?',o:['Alexandre Koyré','Edmond Husserl',"Tommaso d'Aquino",'Grozio'],c:0},
+  {s:"Sezione 1",d:"La teoria dei sistemi considera l'interdipendenza come:",o:['Una relazione lineare causa-effetto tra elementi','Scambi dinamici tra elementi che creano coordinamento e adattamento','Una semplice somma delle parti','Una caratteristica esclusiva dei sistemi biologici'],c:1},
+  {s:"Sezione 1",d:"Quale concetto illustra la difficoltà di identificare cause ed effetti distinti in un sistema complesso?",o:['Feedforward','Effetto farfalla','Causalità circolare','Causalità lineare'],c:2},
+  {s:"Sezione 1",d:'La percezione di un "villaggio globale" è più legata a:',o:['Distanza geografica','Livelli di urbanizzazione','Maggiore velocità degli scambi','Centralizzazione politica'],c:3},
+  {s:"Sezione 1",d:"Quale rete non fa parte dei principali tipi di rete analizzati nel testo?",o:['Rete di persone','Rete di cose','Rete di energie','Rete di conoscenza filosofica'],c:3},
+  {s:"Sezione 1",d:"L'invenzione del telegrafo e del telefono ha contribuito principalmente allo sviluppo di:",o:['Reti di informazioni','Reti di energie','Reti di cose','Reti di persone'],c:0},
+  {s:"Sezione 1",d:"L'affermazione \"etsi Deus non daretur\" di Grozio indica:",o:["Lo studio della natura come indipendente dall'azione divina","L'influenza diretta di Dio nelle leggi naturali","L'inutilità della scienza senza Dio","La negazione di Dio nella natura"],c:0},
+  {s:"Sezione 1",d:"Il neocolonialismo si distingue dal colonialismo classico per:",o:['La completa indipendenza politica dei Paesi',"L'assenza di conflitti armati",'Il controllo economico e indiretto sulle nazioni indipendenti','La limitata influenza culturale'],c:2},
+  {s:"Sezione 1",d:"Quale evento segna l'inizio della globalizzazione contemporanea?",o:["L'espansione dell'Impero di Alessandro Magno","La rivoluzione scientifica e industriale","La caduta dell'Impero Romano","La scoperta dell'America"],c:3},
+  {s:"Sezione 1",d:"L'industrializzazione ha generato più fratture storiche tra:",o:['1780 e 1990','1500 e 1600','1600 e 1700','1950 e 2000'],c:0},
+  {s:"Sezione 1",d:"L'effetto farfalla, studiato da Edward Lorenz, evidenzia:",o:["L'impossibilità di collegare eventi locali a effetti globali","L'impatto globale di piccoli eventi locali","L'influenza marginale di eventi locali","La linearità dei sistemi complessi"],c:1},
+  {s:"Sezione 1",d:"Quale fattore storico ha favorito la globalizzazione attraverso il colonialismo?",o:["L'indipendenza degli Stati Uniti nel 1783","La competizione tra Stati europei per il dominio di territori e commercio mondiale","La rivoluzione scientifica","L'invenzione della moneta"],c:1},
+  {s:"Sezione 1",d:"Le organizzazioni non-statali come ONU e UE contribuiscono ai processi di:",o:['Disintegrazione delle reti','Ascendenza locale','Ri-scalarità','Autarchia nazionale'],c:2},
+  {s:"Sezione 1",d:"Quale caratteristica distingue un sistema complesso da uno semplice?",o:['Reazioni reciproche così fitte da creare instabilità apparente','Interdipendenze lineari e prevedibili','Elementi statici e isolati','Assenza di feedback'],c:3},
+  {s:"Sezione 1",d:"La velocizzazione delle reti, essenziale per la globalizzazione, è stata favorita da:",o:['Il sistema feudale','Rivoluzioni politiche del XIX secolo','Rivoluzione scientifica e industrializzazione',"L'Impero romano"],c:2},
+  {s:"Sezione 1",d:"L'elettricità ha reso possibile lo sviluppo di quale tipo di rete?",o:['Informazioni','Persone','Cose','Energie'],c:3},
+  {s:"Sezione 2",d:"Quale documento ha introdotto il concetto di sviluppo sostenibile?",o:['Rapporto Brundtland del 1987','Accordo di Parigi del 2015','Protocollo di Kyoto del 1997','Agenda 2030 delle Nazioni Unite'],c:0},
+  {s:"Sezione 2",d:"Perché continuano pratiche dannose per l'ambiente anche se si conoscono i rischi?",o:['Mancanza di tecnologie alternative','Aumento della produttività per creare ricchezza','Instabilità politica dei paesi poveri','Mancanza di accordi internazionali'],c:1},
+  {s:"Sezione 2",d:"Cosa è stato deciso alla conferenza di Katowice (Polonia) nel 2018?",o:["Le regole per applicare l'Accordo di Parigi","La nascita del World Social Forum","Il ritiro ufficiale degli USA dagli accordi sul clima","La creazione del Fondo Monetario Internazionale"],c:0},
+  {s:"Sezione 2",d:"Qual è la principale critica del movimento no global al WTO e al FMI?",o:['Non usano abbastanza strumenti digitali','Sono troppo protezionisti','Favoriscono i paesi ricchi rispetto a quelli in via di sviluppo','Mancano di coordinamento tra le sedi'],c:2},
+  {s:"Sezione 2",d:"Secondo Serge Latouche, perché più PIL non significa più benessere?",o:['Il PIL è solo qualitativo','Il PIL misura solo la quantità di beni e servizi, anche quelli legati a problemi e disagi','Il PIL non considera la distribuzione della ricchezza','Il PIL ignora il settore dei servizi'],c:1},
+  {s:"Sezione 2",d:"Quale pratica fa parte del modello della decrescita?",o:['Sussidi per comprare nuovi elettrodomestici','Espansione dei mercati globali','Automazione totale delle fabbriche','Scambi non basati sul mercato e autoproduzione'],c:3},
+  {s:"Sezione 2",d:"Come si oppone il sovranismo alla globalizzazione?",o:["Difendendo l'integrazione europea","Proponendo un governo mondiale","Difendendo il diritto degli Stati di agire solo nel proprio interesse nazionale","Eliminando tutti i dazi"],c:2},
+  {s:"Sezione 2",d:"Secondo alcuni studiosi, a cosa servono psicologicamente le teorie complottiste?",o:['Ridurre l\'incertezza trovando un "nemico" responsabile degli eventi negativi','Diffondere informazioni scientifiche','Semplificare la burocrazia','Migliorare il dialogo politico'],c:0},
+  {s:"Sezione 2",d:"Per Anthony Giddens, l'astensione dal voto significa sempre crisi della democrazia?",o:['Sì, perché le organizzazioni internazionali hanno sostituito i governi','No, può indicare nuove forme di partecipazione politica (movimenti, comitati)','No, è solo per mancanza di leader carismatici','Sì, perché i cittadini non si interessano più alla politica'],c:1},
+  {s:"Sezione 2",d:"Che effetto ha la globalizzazione dell'informazione sulle persone?",o:['Isolamento culturale','Fine dei conflitti sociali','Certezza assoluta della verità','Responsabilità globale ma anche smarrimento e senso di impotenza'],c:3},
+  {s:"Sezione 2",d:'Cosa significa "vita liquida" secondo Zygmunt Bauman?',o:["Passaggio all'economia marittima","Stabilità economica dei mercati finanziari","Una vita caratterizzata da incertezza e mancanza di punti di riferimento stabili","Sviluppo basato sull'acqua"],c:2},
+  {s:"Sezione 2",d:"A cosa serve lo storytelling nella società globalizzata?",o:['Creare coinvolgimento emotivo e convincere le persone','Usare solo dati statistici','Tradurre testi antichi','Denunciare le multinazionali'],c:0},
+  {s:"Sezione 2",d:"Quando il movimento no global è diventato famoso a livello mondiale?",o:['1987 con il Rapporto Brundtland','1999 a Seattle durante il vertice della WTO','1992 al Summit della Terra di Rio','2015 con l\'Agenda 2030'],c:1},
+  {s:"Sezione 2",d:"Perché il riscaldamento globale attuale è diverso dai cambiamenti climatici del passato?",o:['Succede solo nei deserti','Può essere fermato senza cambiare il sistema economico',"È l'unico caso di scioglimento dei ghiacci","È causato soprattutto dalle attività umane (gas serra, deforestazione)"],c:3},
+  {s:"Sezione 3",d:"Per alcuni, quali sono gli aspetti positivi della globalizzazione?",o:['Favorisce solo i paesi più ricchi senza aiutare quelli poveri','Può favorire la crescita economica nei paesi più poveri attraverso delocalizzazione e investimenti produttivi, riducendo il divario tra Stati','Elimina completamente le differenze economiche tra tutti i paesi','Impedisce gli investimenti internazionali'],c:1},
+  {s:"Sezione 3",d:"Perché la globalizzazione non ha ridotto in modo uniforme le disuguaglianze?",o:['Perché tutti i paesi hanno ricevuto gli stessi investimenti','Perché gli investimenti si sono fermati completamente','Perché gli investimenti non sono stati distribuiti in modo uniforme e si sono concentrati solo in alcune aree','Perché non esistono differenze economiche tra i paesi'],c:2},
+  {s:"Sezione 3",d:"Qual è il paradosso legato alla diminuzione della povertà assoluta?",o:['La povertà assoluta è aumentata ovunque','Tutti sono diventati ricchi','Anche se la povertà assoluta è diminuita, è aumentato il divario tra ricchi e poveri','Il reddito è diventato identico per tutti'],c:2},
+  {s:"Sezione 3",d:"Che cos'è il coefficiente di Gini e cosa misura?",o:['È un indicatore che misura la crescita della popolazione','È un indicatore che misura la disuguaglianza nella distribuzione del reddito (da 0 a 1)','È un indice che misura la quantità di esportazioni di un paese','È un indicatore che misura il livello di istruzione'],c:1},
+  {s:"Sezione 3",d:'Che studioso sostiene che occorre ripristinare il cosiddetto "ascensore sociale"?',o:['Adam Smith','Karl Marx','Carlo Cottarelli','Foucault'],c:2},
+  {s:"Sezione 3",d:"Qual è il significato di un coefficiente di Gini pari a 0?",o:['Massima disuguaglianza tra i cittadini','Perfetta uguaglianza: tutti percepiscono lo stesso reddito','Nessun reddito per la popolazione','Reddito distribuito solo ai più ricchi'],c:1},
+  {s:"Sezione 3",d:"Cosa indica un aumento del coefficiente di Gini in un Paese?",o:['Che la ricchezza è distribuita in modo perfettamente uguale','Che le disuguaglianze economiche stanno diminuendo','Che le disuguaglianze economiche stanno crescendo e la ricchezza è più concentrata','Che tutti hanno lo stesso reddito'],c:2},
+  {s:"Sezione 3",d:"Dal punto di vista politico, il XX secolo è stato caratterizzato soprattutto:",o:['Dalla diffusione delle monarchie assolute nel mondo occidentale',"Dall'affermazione della democrazia come sistema di governo nel mondo occidentale","Dalla scomparsa dei sistemi politici nel mondo","Dall'espansione dei regimi feudali"],c:1},
+  {s:"Sezione 3",d:"Secondo Freedom House, negli ultimi decenni il numero dei governi democratici nel mondo:",o:['È rimasto più o meno stabile','È diminuito a causa della diffusione delle dittature','È praticamente raddoppiato rispetto al passato','È aumentato solo nei paesi europei'],c:2},
+  {s:"Sezione 3",d:"Secondo Samuel Huntington, uno dei fattori che ha favorito la diffusione della democrazia è:",o:['La crescita economica che ha portato alla nascita di un ceto medio con richieste di diritti politici','La diminuzione del livello di istruzione della popolazione',"L'eliminazione dei mezzi di comunicazione di massa",'Il rafforzamento delle dittature militari'],c:0},
+  {s:"Sezione 3",d:'Tra le cause della democratizzazione viene citato il cosiddetto "effetto domino", cioè:',o:['La caduta simultanea di tutti i governi autoritari nel mondo','L\'influenza esercitata dai primi processi di democratizzazione su altri paesi grazie ai mezzi di comunicazione','La diffusione delle monarchie costituzionali in Europa',"La decisione dell'ONU di imporre la democrazia a tutti gli Stati"],c:1},
+  {s:"Sezione 3",d:"L'intervento militare occidentale in paesi con regimi non democratici ha sollevato dubbi perché:",o:['Potrebbe essere motivato anche da interessi politici ed economici degli Stati occidentali','È sempre rifiutato dalle popolazioni locali','Garantisce automaticamente la stabilità politica dei paesi coinvolti','Elimina completamente i conflitti interni'],c:0},
+  {s:"Sezione 3",d:'Che cosa si intende per "globalizzazione culturale"?',o:['La diffusione esclusiva della cultura occidentale nel mondo','La condivisione globale di conoscenze, norme e modelli di comportamento','La scomparsa totale delle culture locali',"L'aumento degli scambi economici tra Stati"],c:1},
+  {s:"Sezione 3",d:'L\'espressione "mcdonaldizzazione del mondo" di George Ritzer richiama soprattutto:',o:['Diffusione globale del cibo americano','Miglioramento della qualità culturale media','Standardizzazione, ripetibilità ed efficienza nei consumi','Riduzione dei prezzi dei prodotti culturali'],c:2},
+  {s:"Sezione 3",d:"Secondo Ritzer, uno degli effetti negativi della globalizzazione culturale sarebbe:",o:["L'appiattimento culturale verso livelli standard di mediocrità","Il rafforzamento delle tradizioni locali","L'aumento della diversità linguistica","L'eliminazione del turismo organizzato"],c:0},
+  {s:"Sezione 3",d:'Nel brano di Ritzer sul turismo di massa, il "paradosso" consiste nel fatto che:',o:['Si visitano molti paesi spendendo poco','Si cercano esperienze autentiche ma si evitano contatti reali con la cultura locale','I turisti preferiscono viaggi lunghi e complessi','I musei sono troppo grandi per essere visitati'],c:1},
+  {s:"Sezione 3",d:"Perché oggi non è più corretto identificare la cultura globale con quella americana?",o:['Perché gli Stati Uniti hanno perso potere economico','Perché la globalizzazione è terminata','Perché i prodotti americani non vengono più esportati','Perché nuove realtà culturali, anche extra-occidentali, influenzano lo scenario globale'],c:3},
+  {s:"Sezione 3",d:"Quale esempio nel testo dimostra la pluralità della cultura globale?",o:["La diffusione esclusiva della lingua inglese","L'aumento dei fast food americani","Il successo del kebab e del sushi","La costruzione di musei in tutto il mondo"],c:2},
+  {s:"Sezione 3",d:'Il termine "glocalizzazione", introdotto da Roland Robertson, indica:',o:['La mescolanza e integrazione tra elementi globali e locali',"L'imposizione del globale sul locale","Il rifiuto della cultura globale","La separazione netta tra culture"],c:0},
+  {s:"Sezione 4",d:"Qual è stata l'evoluzione della moneta descritta nel testo?",o:['Da informazione digitale a metallo prezioso','Da bene materiale (oro/argento) a informazione (carta, moneta digitale)','Da carta a baratto','Non è mai cambiata nel corso della storia'],c:1},
+  {s:"Sezione 4",d:"Le criptovalute come il bitcoin sono:",o:['Garantite da uno Stato','Ancorate a un ente certificatore pubblico','Valute digitali decentralizzate non garantite da Stati o banche centrali','Strumenti esclusivi dei mercati finanziari tradizionali'],c:2},
+  {s:"Sezione 4",d:"Secondo le stime ONU, quante persone nel 2050 vivranno in città?",o:['Una persona su tre','Una persona su due','Quasi due terzi della popolazione mondiale','Tutta la popolazione mondiale'],c:2},
+  {s:"Sezione 4",d:'Il termine "urbanizzazione" fu coniato da:',o:['Fernand Braudel','John Keynes','Adam Smith','Ildefonso Cerdà'],c:3},
+  {s:"Sezione 4",d:"La Comunità Economica Europea è nata principalmente per:",o:['Creare un esercito comune europeo','Favorire l\'integrazione economica e politica tra i paesi europei dopo la Seconda Guerra Mondiale','Sostituire le Nazioni Unite in Europa','Gestire le colonie europee'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"In quale anno è stata adottata l'Agenda 2030 dalle Nazioni Unite?",o:['2010','2015','2020','2012'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"Quanti Obiettivi di Sviluppo Sostenibile (SDGs) compone l'Agenda 2030?",o:['10','20','17','25'],c:2},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"Qual è il principio fondamentale che guida l'Agenda 2030, espresso con la frase «non lasciare indietro nessuno»?",o:['Universalità degli obiettivi','Leave No One Behind','Sustainable First','Global Partnership'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"L'Agenda 2030 si basa sulle «5P». Quale di queste NON fa parte delle 5P?",o:['Persone','Pianeta','Profitto','Pace'],c:2},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"Qual è l'Obiettivo 4 dell'Agenda 2030?",o:['Eliminare la povertà estrema entro il 2030','Garantire un\'istruzione di qualità equa e inclusiva e promuovere opportunità di apprendimento permanente','Promuovere la parità di genere','Garantire la salute e il benessere per tutti'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"Secondo l'Obiettivo 4, entro il 2030 tutti i bambini dovrebbero completare gratuitamente:",o:['Solo la scuola primaria','La scuola dell\'infanzia','Istruzione primaria e secondaria equa e di qualità','L\'università'],c:2},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"Quale concetto è centrale nell'Obiettivo 4 riguardo all'apprendimento dopo la scuola?",o:['Apprendimento digitale obbligatorio','Apprendimento permanente (lifelong learning)','Specializzazione precoce','Istruzione privata di eccellenza'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"L'Obiettivo 4 sottolinea la necessità di aumentare il numero di giovani e adulti con competenze adeguate per:",o:['Accedere ai social media','Emigrare nei paesi sviluppati','Occupazione dignitosa e imprenditorialità','Partecipare alle elezioni'],c:2},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"A quale obiettivo dell'Agenda 2030 corrisponde la lotta alla povertà estrema?",o:['Obiettivo 2','Obiettivo 1','Obiettivo 5','Obiettivo 8'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"L'Obiettivo 5 dell'Agenda 2030 riguarda:",o:['Acqua pulita e igiene','Lotta alla corruzione','Uguaglianza di genere e empowerment di donne e ragazze','Riduzione delle disuguaglianze tra paesi'],c:2},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"L'Obiettivo 8 dell'Agenda 2030 promuove:",o:['Pace e giustizia','Lavoro dignitoso e crescita economica sostenibile','Consumo e produzione responsabili','Città e comunità sostenibili'],c:1},
+  {s:"Sezione 5 \u2013 Agenda 2030",d:"L'Obiettivo 16 punta a costruire istituzioni efficaci, responsabili e inclusive. Quale tra questi è un suo traguardo specifico?",o:['Eliminare le tasse per le imprese','Ridurre significativamente la corruzione e la violenza in tutte le forme','Privatizzare i servizi pubblici','Aumentare il numero di leggi nazionali'],c:1}
+];
+
+const LETT = ['A','B','C','D'];
+let domande=[], idx=0, tent=0, punt=0, c1=0, c2=0, err=0, risposta=false;
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function init(){
+  domande=shuffle(DOMANDE);
+  idx=0;tent=0;punt=0;c1=0;c2=0;err=0;risposta=false;
+  document.getElementById('quiz-card').style.display='block';
+  document.getElementById('riepilogo').style.display='none';
+  mostra();
+}
+
+function mostra(){
+  const q=domande[idx]; tent=0; risposta=false;
+  const tot=domande.length;
+  document.getElementById('counter').textContent=`Domanda ${idx+1} di ${tot}`;
+  document.getElementById('score-disp').textContent=`Punteggio: ${punt}`;
+  document.getElementById('prog').style.width=`${Math.round((idx/tot)*100)}%`;
+  document.getElementById('sezione-tag').textContent=q.s;
+  document.getElementById('domanda').textContent=q.d;
+  const fb=document.getElementById('feedback');
+  fb.className='feedback'; fb.textContent='';
+  const op=document.getElementById('opzioni');
+  op.innerHTML='';
+  q.o.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='opzione';
+    b.innerHTML=`<span class="lett">${LETT[i]}</span><span>${t}</span>`;
+    b.onclick=()=>rispondi(i);
+    op.appendChild(b);
+  });
+  document.getElementById('azioni').innerHTML='';
+}
+
+function rispondi(s){
+  if(risposta) return;
+  const q=domande[idx];
+  const btns=document.querySelectorAll('.opzione');
+  const fb=document.getElementById('feedback');
+  btns.forEach(b=>b.disabled=true);
+  if(s===q.c){
+    btns[s].classList.add('corretta');
+    fb.className='feedback ok show';
+    if(tent===0){fb.textContent='✓ Esatto! Risposta corretta al primo tentativo.';punt+=2;c1++;}
+    else{fb.textContent='✓ Esatto! Risposta corretta al secondo tentativo.';punt+=1;c2++;}
+    risposta=true;
+    document.getElementById('score-disp').textContent=`Punteggio: ${punt}`;
+    avanti();
+  } else {
+    btns[s].classList.add('errata'); tent++;
+    if(tent<2){
+      fb.className='feedback ko show';
+      fb.textContent='✗ Non è corretto. Hai ancora un tentativo!';
+      btns.forEach((b,i)=>{if(i!==s) b.disabled=false;});
+    } else {
+      btns[q.c].classList.add('evidenziata');
+      fb.className='feedback ko2 show';
+      fb.textContent=`✗ Risposta errata. La risposta corretta era: ${LETT[q.c]}) ${q.o[q.c]}`;
+      err++; risposta=true; avanti();
+    }
+  }
+}
+
+function avanti(){
+  const az=document.getElementById('azioni');
+  az.innerHTML='';
+  const b=document.createElement('button');
+  const ultimo=(idx===domande.length-1);
+  b.className='btn btn-primary';
+  b.textContent=ultimo?'Vedi risultati →':'Prossima domanda →';
+  b.onclick=ultimo?fine:()=>{idx++;mostra();};
+  az.appendChild(b);
+}
+
+function fine(){
+  document.getElementById('quiz-card').style.display='none';
+  const r=document.getElementById('riepilogo');
+  r.style.display='block';
+  const tot=domande.length;
+  const pct=Math.round((punt/(tot*2))*100);
+  document.getElementById('pct-finale').textContent=pct+'%';
+  document.getElementById('score-label-txt').textContent=`${punt} punti su ${tot*2} possibili · ${tot} domande`;
+  document.getElementById('st1').textContent=c1;
+  document.getElementById('st2').textContent=c2;
+  document.getElementById('st3').textContent=err;
+}
+
+function riavvia(){ init(); }
+
+init();
+</script>
+</body>
+</html>
